@@ -280,6 +280,10 @@ div.mngsk-recent-content dd {
   border: 1px solid #ccd0d4;
   background: #fff;
   box-sizing: border-box;
+  /* 内側の表の最小幅(860px)を外側の .form-table の幅計算に伝えない。
+     これがないと、狭い画面でページ全体に横スクロールが出る。
+     表がはみ出す分は、この枠の中だけで横スクロールさせる。 */
+  contain: inline-size;
 }
 
 .mngsk-recent-content-admin-category-table {
@@ -297,25 +301,32 @@ div.mngsk-recent-content dd {
   box-sizing: border-box;
 }
 
-/* 各列の幅定義 */
-.mngsk-recent-content-admin-col-use {
+/* 各列の幅定義
+   WordPress標準の .form-table th { width: 200px; } (と782px以下の display: block)が
+   入れ子のこの表にも効いてしまうため、表のクラスを付けて詳細度を上げている。 */
+.mngsk-recent-content-admin-category-table th,
+.mngsk-recent-content-admin-category-table td {
+  display: table-cell;
+}
+
+.mngsk-recent-content-admin-category-table .mngsk-recent-content-admin-col-use {
   width: 55px;
   text-align: center;
 }
 
-.mngsk-recent-content-admin-col-name {
+.mngsk-recent-content-admin-category-table .mngsk-recent-content-admin-col-name {
   width: 250px;
 }
 
-.mngsk-recent-content-admin-col-label-ja {
+.mngsk-recent-content-admin-category-table .mngsk-recent-content-admin-col-label-ja {
   width: 230px;
 }
 
-.mngsk-recent-content-admin-col-label-en {
+.mngsk-recent-content-admin-category-table .mngsk-recent-content-admin-col-label-en {
   width: 230px;
 }
 
-.mngsk-recent-content-admin-col-order {
+.mngsk-recent-content-admin-category-table .mngsk-recent-content-admin-col-order {
   width: 85px;
   text-align: center;
 }

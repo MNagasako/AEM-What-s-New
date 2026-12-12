@@ -3,7 +3,7 @@
  * Plugin Name: Mngsk Recent Content List
  * Plugin URI:  https://github.com/MNagasako/AEM-What-s-New
  * Description: 新着情報一覧をWordPress標準API(WP_Query + ショートコードAPI)だけで表示する。外部プラグイン「What's New Generator」の置き換え。
- * Version:     1.7.1
+ * Version:     1.7.2
  * Author:      M.N.
  * License:     GPL-2.0-or-later
  * Requires at least: 6.0
@@ -19,7 +19,7 @@ if ( ! class_exists( 'Mngsk_Recent_Content_List' ) ) {
 
 final class Mngsk_Recent_Content_List {
 
-	const VERSION           = '1.7.1';
+	const VERSION           = '1.7.2';
 	const SHORTCODE         = 'mngsk_recent_content';
 	const STYLE_HANDLE      = 'mngsk-recent-content';
 	const OPTION_NAME       = 'mngsk_recent_content_options';
@@ -209,7 +209,7 @@ final class Mngsk_Recent_Content_List {
 				'label_newmark_latest'   => '最新1件に常にNEW!を付ける',
 				'label_newmark_text'     => 'NEW!マークの文字列',
 				'desc_newmark_text'      => '空にするとマーク自体を表示しない',
-				'date_format'            => '日付フォーマット',
+				'label_date_format'      => '日付フォーマット',
 				'desc_date_format'       => '空欄で「設定 > 一般」の日付形式を使用(PHPのdate()書式)。和暦表示用の特別な値も指定できる(明治以降の元号に対応): wareki=令和7年7月27日、wareki_year=令和元/令和7、wareki_year_numeric=令和1/令和7、wareki_year_02d=令和01/令和07。これらのキーワードの直後に続けた文字はdate()書式として評価される(例: wareki_year_02d年 → 令和07年、wareki_year年n月j日 → 令和7年7月27日)',
 				'label_empty_text'       => '0件時の表示文言',
 				'desc_empty_text'        => '空にすると非表示',

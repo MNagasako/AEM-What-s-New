@@ -4,7 +4,7 @@ Tags: shortcode, news, recent-posts, category
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.7.1
+Stable tag: 1.7.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,6 +46,11 @@ Use your theme's Additional CSS feature or the Site Editor. Target the plugin's 
 Only `pagination_mode="async"`. The default `sync` mode works with ordinary links and no JavaScript.
 
 == Changelog ==
+
+= 1.7.2 =
+* Fixed the Japanese label of the "Date format" setting, which was shown in English.
+* Fixed the settings screen scrolling horizontally on narrow screens. The category table now scrolls inside its own box.
+* Fixed the column widths of the category table on the settings screen, and its cells being stacked vertically on screens 782px wide or narrower.
 
 = 1.7.1 =
 * Fixed the first save of the settings screen turning on every unchecked option and resetting the post types to "post" when no settings had been saved yet.
