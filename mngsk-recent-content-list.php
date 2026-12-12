@@ -3,7 +3,7 @@
  * Plugin Name: Mngsk Recent Content List
  * Plugin URI:  https://github.com/MNagasako/AEM-What-s-New
  * Description: 新着情報一覧をWordPress標準API(WP_Query + ショートコードAPI)だけで表示する。外部プラグイン「What's New Generator」の置き換え。
- * Version:     1.7.0
+ * Version:     1.7.1
  * Author:      M.N.
  * License:     GPL-2.0-or-later
  * Requires at least: 6.0
@@ -19,7 +19,7 @@ if ( ! class_exists( 'Mngsk_Recent_Content_List' ) ) {
 
 final class Mngsk_Recent_Content_List {
 
-	const VERSION           = '1.7.0';
+	const VERSION           = '1.7.1';
 	const SHORTCODE         = 'mngsk_recent_content';
 	const STYLE_HANDLE      = 'mngsk-recent-content';
 	const OPTION_NAME       = 'mngsk_recent_content_options';
@@ -870,6 +870,10 @@ final class Mngsk_Recent_Content_List {
 	/**
 	 * 保存前のサニタイズ。値の正規化(カテゴリ解決等)はrender()側でまとめて行うため、
 	 * ここでは型・範囲のチェックのみ行う。
+	 *
+	 * オプションが未保存の状態での初回保存では、WordPressがこのコールバックを2回呼ぶ
+	 * (update_option()とadd_option()の両方)。サニタイズ済みの値('yes'/'no'、カンマ区切りの
+	 * post_type)を再度渡されても結果が変わらないようにしておくこと。
 	 */
 	public static function sanitize_options( $input ) {
 		$input = is_array( $input ) ? $input : array();
@@ -878,12 +882,12 @@ final class Mngsk_Recent_Content_List {
 		$out['title']            = isset( $input['title'] ) ? sanitize_text_field( $input['title'] ) : '';
 		$out['title_tag']        = in_array( $input['title_tag'] ?? '', self::ALLOWED_TITLE_TAGS, true ) ? $input['title_tag'] : 'p';
 		$out['title_max_length'] = (string) max( 0, absint( $input['title_max_length'] ?? 0 ) );
-		$checked_post_types      = is_array( $input['post_type'] ?? null ) ? $input['post_type'] : array();
+		$checked_post_types      = self::split_list( $input['post_type'] ?? '' );
 		$valid_post_types        = array_values( array_intersect( $checked_post_types, self::public_post_type_names() ) );
 		$out['post_type']        = ! empty( $valid_post_types ) ? implode( ',', $valid_post_types ) : 'post';
-		$out['show_type']        = ! empty( $input['show_type'] ) ? 'yes' : 'no';
+		$out['show_type']        = self::is_truthy( $input['show_type'] ?? '' ) ? 'yes' : 'no';
 		$out['number']           = (string) min( 50, max( 1, absint( $input['number'] ?? 10 ) ) );
-		$out['pagination']       = ! empty( $input['pagination'] ) ? 'yes' : 'no';
+		$out['pagination']       = self::is_truthy( $input['pagination'] ?? '' ) ? 'yes' : 'no';
 		$out['pagination_mode']  = ( isset( $input['pagination_mode'] ) && 'async' === $input['pagination_mode'] ) ? 'async' : 'sync';
 		$out['pagination_style'] = in_array( $input['pagination_style'] ?? '', array( 'prev_next', 'load_more' ), true ) ? $input['pagination_style'] : 'numbers';
 		$out['pagination_position'] = in_array( $input['pagination_position'] ?? '', array( 'bottom_right', 'top_right' ), true ) ? $input['pagination_position'] : 'bottom_left';
@@ -908,17 +912,17 @@ final class Mngsk_Recent_Content_List {
 			$style_raw = 'pills'; // 後方互換alias
 		}
 		$out['category_filter_style']   = in_array( $style_raw, array( 'links', 'underline', 'pills', 'select' ), true ) ? $style_raw : 'links';
-		$out['category_filter_all']     = ! empty( $input['category_filter_all'] ) ? 'yes' : 'no';
+		$out['category_filter_all']     = self::is_truthy( $input['category_filter_all'] ?? '' ) ? 'yes' : 'no';
 
 		$out['orderby']          = ( isset( $input['orderby'] ) && 'modified' === $input['orderby'] ) ? 'modified' : 'date';
 		$out['layout']           = ( isset( $input['layout'] ) && 'inline' === $input['layout'] ) ? 'inline' : 'stacked';
 		$out['category']         = isset( $input['category'] ) ? sanitize_text_field( $input['category'] ) : '';
-		$out['show_category']    = ! empty( $input['show_category'] ) ? 'yes' : 'no';
+		$out['show_category']    = self::is_truthy( $input['show_category'] ?? '' ) ? 'yes' : 'no';
 		$out['category_limit']   = (string) max( 0, absint( $input['category_limit'] ?? 3 ) );
 		$out['exclude_category'] = isset( $input['exclude_category'] ) ? sanitize_text_field( $input['exclude_category'] ) : '';
 		$out['exclude_ids']      = isset( $input['exclude_ids'] ) ? sanitize_text_field( $input['exclude_ids'] ) : '';
 		$out['newmark_days']     = (string) max( 0, absint( $input['newmark_days'] ?? 30 ) );
-		$out['newmark_latest']   = ! empty( $input['newmark_latest'] ) ? 'yes' : 'no';
+		$out['newmark_latest']   = self::is_truthy( $input['newmark_latest'] ?? '' ) ? 'yes' : 'no';
 		$out['newmark_text']     = isset( $input['newmark_text'] ) ? sanitize_text_field( $input['newmark_text'] ) : self::t( 'default_newmark_text' );
 		$out['date_format']      = isset( $input['date_format'] ) ? sanitize_text_field( $input['date_format'] ) : '';
 		$out['empty_text']       = isset( $input['empty_text'] ) ? sanitize_text_field( $input['empty_text'] ) : '';

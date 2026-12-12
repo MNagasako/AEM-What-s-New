@@ -4,7 +4,7 @@ Tags: shortcode, news, recent-posts, category
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,6 +46,9 @@ Use your theme's Additional CSS feature or the Site Editor. Target the plugin's 
 Only `pagination_mode="async"`. The default `sync` mode works with ordinary links and no JavaScript.
 
 == Changelog ==
+
+= 1.7.1 =
+* Fixed the first save of the settings screen turning on every unchecked option and resetting the post types to "post" when no settings had been saved yet.
 
 = 1.7.0 =
 * Added front-end category filter support (`category_filter`, `category_filter_default`, `category_filter_style`, `category_filter_all`) with 4 display styles: text links (`links`, default), underline tabs (`underline`), rounded pills (`pills`), and dropdown select (`select`).
